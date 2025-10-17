@@ -1,0 +1,19 @@
+<!-- core/templates/core/logout.html -->
+
+{% extends 'core/base.html' %}
+
+{% block title %}Logged Out{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <h2 class="mb-4">You have been logged out</h2>
+                <p>Thank you for using Public Space Tracker.</p>
+                <a href="{% url 'login' %}" class="btn btn-primary">Login Again</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

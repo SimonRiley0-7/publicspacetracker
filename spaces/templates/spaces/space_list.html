@@ -1,0 +1,89 @@
+<!-- spaces/templates/spaces/space_list.html -->
+
+{% extends 'core/base.html' %}
+
+{% block title %}Public Spaces{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Public Spaces</h1>
+    <a href="{% url 'space-create' %}" class="btn btn-success">
+        <i class="fas fa-plus me-2"></i>Add New Space
+    </a>
+</div>
+
+<div class="row">
+    {% for space in spaces %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            {% if space.image %}
+            <img src="{{ space.image.url }}" class="space-image" alt="{{ space.name }}">
+            {% else %}
+            <div class="space-image bg-light d-flex align-items-center justify-content-center">
+                <i class="fas fa-city fa-3x text-secondary"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ space.name }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ space.category.name }}</h6>
+                <p class="card-text">{{ space.description|truncatechars:100 }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge bg-info">{{ space.area_size }} sq.m</span>
+                    <span class="badge bg-primary">Max: {{ space.max_capacity }} people</span>
+                </div>
+            </div>
+            <!-- spaces/templates/spaces/space_list.html (update card footer) -->
+
+<div class="card-footer bg-transparent">
+    <a href="{% url 'space-detail' space.id %}" class="btn btn-sm btn-primary">View Details</a>
+    {% if user == space.created_by or user.userprofile.role in 'admin,manager' %}
+    <a href="{% url 'space-update' space.id %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+    {% endif %}
+</div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            No public spaces available. <a href="{% url 'space-create' %}">Add your first space</a>.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="pagination justify-content-center mt-4">
+    {% if is_paginated %}
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1">First</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+        </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active">
+            <span class="page-link">{{ num }}</span>
+        </li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+        </li>
+        {% endif %}
+    </ul>
+    {% endif %}
+</div>
+{% endblock %}

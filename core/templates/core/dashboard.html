@@ -1,0 +1,155 @@
+<!-- core/templates/core/dashboard.html -->
+
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .utilization-table th, .utilization-table td {
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Dashboard</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="dashboard-stat">
+            <h3><i class="fas fa-percentage me-2"></i>Average Utilization</h3>
+            <p>{{ avg_utilization|floatformat:1 }}%</p>
+            <small>Last 30 days</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dashboard-stat">
+            <h3><i class="fas fa-bolt me-2"></i>Energy Saved</h3>
+            <p>{{ sustainability.energy_saved|default:0|floatformat:1 }}</p>
+            <small>kWh in last 30 days</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dashboard-stat">
+            <h3><i class="fas fa-tint me-2"></i>Water Saved</h3>
+            <p>{{ sustainability.water_saved|default:0|floatformat:1 }}</p>
+            <small>liters in last 30 days</small>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="chart-container">
+            <h3 class="mb-3">Utilization Trends</h3>
+            <canvas id="utilizationChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">Recently Added Spaces</h5>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for space in recent_spaces %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <a href="{% url 'space-detail' space.id %}">{{ space.name }}</a>
+                        <span class="badge bg-primary rounded-pill">{{ space.category }}</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item">No spaces added yet</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'space-create' %}" class="btn btn-sm btn-primary">Add New Space</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">Recent Utilization Records</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover utilization-table">
+                        <thead>
+                            <tr>
+                                <th>Space</th>
+                                <th>Time</th>
+                                <th>Occupancy</th>
+                                <th>Utilization %</th>
+                                <th>Weather</th>
+                                <th>Recorded By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in recent_records %}
+                            <tr>
+                                <td><a href="{% url 'space-detail' record.space.id %}">{{ record.space.name }}</a></td>
+                                <td>{{ record.timestamp|date:"M d, Y H:i" }}</td>
+                                <td>{{ record.occupancy_count }} people</td>
+                                <td>{{ record.utilization_percentage|floatformat:1 }}%</td>
+                                <td>{{ record.weather_condition }}</td>
+                                <td>{{ record.recorded_by.username }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">No utilization records yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- core/templates/core/dashboard.html (update extra_js block) -->
+
+<!-- core/templates/core/dashboard.html (update extra_js) -->
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('utilizationChart').getContext('2d');
+        let utilizationChart;
+
+        function updateChart() {
+            fetch("{% url 'dashboard-chart-data' %}?days=30")
+                .then(response => response.json())
+                .then(data => {
+                    if (utilizationChart) {
+                        utilizationChart.destroy();
+                    }
+                    utilizationChart = new Chart(ctx, {
+                        type: 'line',
+                        data: data,
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    title: { display: true, text: 'Utilization %' }
+                                },
+                                x: { title: { display: true, text: 'Week' } }
+                            }
+                        }
+                    });
+                })
+                .catch(error => console.error('Error fetching chart data:', error));
+        }
+
+        updateChart();
+    });
+</script>
+{% endblock %}

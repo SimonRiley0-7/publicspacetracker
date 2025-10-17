@@ -1,0 +1,55 @@
+{% extends 'core/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Report List{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Report List</h1>
+    <a href="{% url 'report-create' %}" class="btn btn-primary mb-3">Create New Report</a>
+    
+    {% if report_list %}
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title">Reports</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Date Range</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in report_list %}
+                    <tr>
+                        <td><a href="{% url 'report-detail' report.id %}">{{ report.title }}</a></td>
+                        <td>{{ report.get_report_type_display }}</td>
+                        <td>{{ report.date_from|date:"Y-m-d" }} to {{ report.date_to|date:"Y-m-d" }}</td>
+                        <td>{{ report.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <a href="{% url 'report-detail' report.id %}" class="btn btn-sm btn-info">View</a>
+                            {% if user == report.created_by or user.is_staff %}
+                            <a href="{% url 'report-update' report.id %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'report-delete' report.id %}" class="btn btn-sm btn-danger">Delete</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No reports available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-center">No reports available. <a href="{% url 'report-create' %}">Create one now</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

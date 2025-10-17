@@ -1,0 +1,31 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Analytics Home{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{{ title }}</h1>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Spaces</h5>
+                    <p class="card-text">{{ total_spaces }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total Reports</h5>
+                    <p class="card-text">{{ total_reports }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">
+        <a href="{% url 'report-list' %}" class="btn btn-primary me-2">View Reports</a>
+        <a href="{% url 'visualization' %}" class="btn btn-success">Data Visualization</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,195 @@
+<!-- analytics/templates/analytics/visualization.html -->
+
+{% extends 'core/base.html' %}
+
+{% block title %}Data Visualization{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Data Visualization</h1>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="card-title mb-0">Visualization Controls</h5>
+    </div>
+    <div class="card-body">
+        <form id="visualizationForm" class="row g-3">
+            <div class="col-md-4">
+                <label for="spaceSelect" class="form-label">Select Space</label>
+                <select id="spaceSelect" name="space" class="form-select">
+                    <option value="">All Spaces</option>
+                    {% for space in spaces %}
+                    <option value="{{ space.id }}" {% if selected_space == space.id|stringformat:"s" %}selected{% endif %}>
+                        {{ space.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="periodSelect" class="form-label">Time Period</label>
+                <select id="periodSelect" name="period" class="form-select">
+                    {% for period in time_periods %}
+                    <option value="{{ period }}" {% if selected_period == period %}selected{% endif %}>
+                        {{ period|title }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="daysSelect" class="form-label">Days</label>
+                <select id="daysSelect" name="days" class="form-select">
+                    <option value="7">Last 7 days</option>
+                    <option value="30" selected>Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                    <option value="180">Last 180 days</option>
+                    <option value="365">Last 365 days</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter me-2"></i>Update Visualization
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="chart-container">
+            <h3 class="mb-3">Space Utilization Over Time</h3>
+            <canvas id="utilizationChart"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="chart-container">
+            <h3 class="mb-3">Utilization Distribution</h3>
+            <canvas id="distributionChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="chart-container">
+            <h3 class="mb-3">Weather Impact on Utilization</h3>
+            <canvas id="weatherChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="chart-container">
+            <h3 class="mb-3">Time of Day Analysis</h3>
+            <canvas id="timeOfDayChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('visualizationForm');
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            updateCharts();
+        });
+        
+        updateCharts();
+        
+        function updateCharts() {
+            const spaceId = document.getElementById('spaceSelect').value;
+            const period = document.getElementById('periodSelect').value;
+            const days = document.getElementById('daysSelect').value;
+            
+            fetch(`/analytics/api/chart-data/?space=${spaceId}&period=${period}&days=${days}`)
+                .then(response => response.json())
+                .then(data => updateUtilizationChart(data))
+                .catch(error => console.error('Utilization Chart Error:', error));
+                
+            fetch(`/analytics/api/distribution-data/?space=${spaceId}&days=${days}`)
+                .then(response => response.json())
+                .then(data => updateDistributionChart(data))
+                .catch(error => console.error('Distribution Chart Error:', error));
+                
+            fetch(`/analytics/api/weather-data/?space=${spaceId}&days=${days}`)
+                .then(response => response.json())
+                .then(data => updateWeatherChart(data))
+                .catch(error => console.error('Weather Chart Error:', error));
+                
+            fetch(`/analytics/api/time-of-day-data/?space=${spaceId}&days=${days}`)
+                .then(response => response.json())
+                .then(data => updateTimeOfDayChart(data))
+                .catch(error => console.error('Time of Day Chart Error:', error));
+        }
+        
+        function updateUtilizationChart(data) {
+            const ctx = document.getElementById('utilizationChart').getContext('2d');
+            if (window.utilizationChart instanceof Chart) {
+                window.utilizationChart.destroy();
+            }
+            window.utilizationChart = new Chart(ctx, {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'Average Space Utilization' } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Utilization %' } },
+                        x: { title: { display: true, text: 'Date' } }
+                    }
+                }
+            });
+        }
+        
+        function updateDistributionChart(data) {
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            if (window.distributionChart instanceof Chart) {
+                window.distributionChart.destroy();
+            }
+            window.distributionChart = new Chart(ctx, {
+                type: 'pie',
+                data: data,
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'right' }, title: { display: true, text: 'Utilization Distribution' } }
+                }
+            });
+        }
+        
+        function updateWeatherChart(data) {
+            const ctx = document.getElementById('weatherChart').getContext('2d');
+            if (window.weatherChart instanceof Chart) {
+                window.weatherChart.destroy();
+            }
+            window.weatherChart = new Chart(ctx, {
+                type: 'bar',
+                data: data,
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'Weather Impact on Utilization' } },
+                    scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: 'Utilization %' } } }
+                }
+            });
+        }
+        
+        function updateTimeOfDayChart(data) {
+            const ctx = document.getElementById('timeOfDayChart').getContext('2d');
+            if (window.timeOfDayChart instanceof Chart) {
+                window.timeOfDayChart.destroy();
+            }
+            window.timeOfDayChart = new Chart(ctx, {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    plugins: { title: { display: true, text: 'Utilization by Time of Day' } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Utilization %' } },
+                        x: { title: { display: true, text: 'Time' } }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

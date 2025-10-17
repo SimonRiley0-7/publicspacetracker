@@ -1,0 +1,71 @@
+<!-- core/templates/core/home.html -->
+
+{% extends 'core/base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="jumbotron bg-light p-5 rounded">
+    <h1 class="display-4">Welcome to Public Space Tracker</h1>
+    <p class="lead">A sustainable approach to managing urban public spaces and monitoring utilization patterns.</p>
+    <hr class="my-4">
+    <p>Track occupancy, analyze usage patterns, and generate sustainability metrics for better urban planning.</p>
+    {% if user.is_authenticated %}
+        <a class="btn btn-primary btn-lg" href="{% url 'dashboard' %}">Go to Dashboard</a>
+    {% else %}
+        <a class="btn btn-primary btn-lg" href="{% url 'login' %}">Get Started</a>
+    {% endif %}
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <i class="fas fa-map-marker-alt fa-3x text-primary mb-3"></i>
+                <h3 class="card-title">Track Spaces</h3>
+                <p class="card-text">Create and manage public spaces with detailed information about location, capacity, and amenities.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                <h3 class="card-title">Monitor Usage</h3>
+                <p class="card-text">Record utilization data and analyze occupancy patterns to optimize resource allocation.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <i class="fas fa-leaf fa-3x text-info mb-3"></i>
+                <h3 class="card-title">Sustainability Metrics</h3>
+                <p class="card-text">Generate insights on energy savings, reduced carbon footprint, and other sustainability indicators.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-5">
+    <h2 class="mb-4">Current Statistics</h2>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Public Spaces</h5>
+                    <p class="display-4">{{ spaces_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Active Spaces</h5>
+                    <p class="display-4">{{ active_spaces }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
